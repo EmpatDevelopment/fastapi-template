@@ -1,0 +1,19 @@
+exclude: "build|debug-info|.git"
+default_stages: [pre-commit]
+fail_fast: true
+
+repos:
+  - repo: local
+    hooks:
+      - id: lint
+        name: lint
+        entry: make lint
+        language: system
+        types: [python]
+        verbose: true
+
+  - repo: "https://github.com/python-poetry/poetry-plugin-export"
+    rev: "1.9.0"
+    hooks:
+      - id: poetry-export
+        args: [ "--dev", "-f", "requirements.txt", "--without-hashes", "-o", "requirements.txt" ]
