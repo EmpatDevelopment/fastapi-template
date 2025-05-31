@@ -8,14 +8,17 @@ services:
       args:
         REQUIREMENTS: requirements.txt
     volumes:
-      - ./:/opt/app/
+      - ../:/opt/app/
     env_file:
       - ../.env
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_started
     ports:
       - ${APP_PORT}:80
+
   db:
     platform: linux/amd64
     image: postgres:16-alpine
@@ -33,6 +36,49 @@ services:
       timeout: 10s
       retries: 5
       start_period: 40s
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  celery_worker:
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        REQUIREMENTS: requirements.txt
+    command: >
+      sh -c "celery -A shared.celery_app:celery worker --loglevel=info"
+    volumes:
+      - ../:/opt/app/
+    env_file:
+      - ../.env
+    environment:
+      - PYTHONPATH=/opt/app
+    depends_on:
+      - app
+      - redis
+
+  celery_beat:
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        REQUIREMENTS: requirements.txt
+    command: >
+      sh -c "celery -A shared.celery_app:celery beat --loglevel=info"
+    volumes:
+      - ../:/opt/app/
+    env_file:
+      - ../.env
+    environment:
+      - PYTHONPATH=/opt/app
+    depends_on:
+      - app
+      - redis
 
 volumes:
   postgres_data:

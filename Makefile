@@ -27,7 +27,7 @@ ruff-fix:
 	$(RUN) ruff check app --fix
 
 flake8:
-	$(RUN) flake8 app
+	$(RUN) flake8 app --max-line-length=88
 
 lint: isort flake8 ruff
 
@@ -66,3 +66,11 @@ docker-rebuild:
 
 docker-logs:
 	$(DC) logs -f
+
+.PHONY: celery-beat celery-worker
+
+celery-worker:
+	$(RUN) celery -A shared.celery_app:celery worker --loglevel=info
+
+celery-beat:
+	$(RUN) celery -A shared.celery_app:celery beat --loglevel=info

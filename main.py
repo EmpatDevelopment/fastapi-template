@@ -2,6 +2,7 @@ from router import api_v1_app
 
 import uvicorn
 from dotenv import load_dotenv
+from app.admin.register import init_admin
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
@@ -15,6 +16,9 @@ from shared.errors import (
 load_dotenv(".env")
 
 app = FastAPI()
+
+admin = init_admin()
+admin.mount_to(app)
 
 app.mount('/api/v1', api_v1_app)
 

@@ -4,11 +4,11 @@ ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
 ENV DEBIAN_FRONTEND noninteractive
 
-RUN apt-get update
-RUN wget https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-2/wkhtmltox_0.12.6.1-2.bullseye_amd64.deb
-RUN apt install -fy ./wkhtmltox_0.12.6.1-2.bullseye_amd64.deb
-RUN cp /usr/local/bin/wkhtmltopdf /usr/bin/
-RUN cp /usr/local/bin/wkhtmltoimage /usr/bin/
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libpq-dev \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 COPY ../requirements.txt .

@@ -1,16 +1,22 @@
-🛠 Local Development Guide
+# FastAPI Project Template
 
-This project uses Poetry for dependency management, FastAPI for the backend, and Alembic for database migrations.
+This project uses **FastAPI** as the web framework, **Celery** for background tasks, and **PostgreSQL** as the default database, with **Poetry** as the dependency manager.
 
-📦 Requirements
-	•	Python 3.13
-	•	Poetry installed with export plugin - https://github.com/python-poetry/poetry-plugin-export
-	•	PostgreSQL (or your preferred DB, configured in .env)
+---
 
-⸻
+## 🛠 Local Development Guide
 
-🚀 Setup
+### 📦 Requirements
 
+* Python 3.13
+* Poetry (with [export plugin](https://github.com/python-poetry/poetry-plugin-export))
+* PostgreSQL (or your preferred DB, configured in `.env`)
+
+---
+
+### 🚀 Setup
+
+```bash
 # Clone the repo and navigate into the project directory
 git clone <your-repo-url>
 cd fastapi_template
@@ -23,58 +29,108 @@ poetry shell
 
 # Copy and edit environment variables
 cp .env.example .env
+```
 
-⸻
+---
 
-🧹 Linting & Code Formatting
+### 🛋 Linting & Code Formatting
 
 Run linters:
 
+```bash
 make lint
+```
 
-Auto-fix code formatting:
+Auto-fix formatting:
 
+```bash
 make lint-fix
+```
 
-This includes tools like black, isort, flake8, and optionally ruff.
+Includes **black**, **isort**, **flake8**, and optionally **ruff**.
 
-⸻
+---
 
-📦 Export requirements.txt
+### 📦 Export requirements.txt
 
-To export all current dependencies (including dev) to requirements.txt:
+To export all current dependencies to `requirements.txt`:
 
+```bash
 make export-req
+```
 
-This uses poetry export -f requirements.txt --with dev --without-hashes -o requirements.txt
+Uses:
 
-⸻
+```bash
+poetry export -f requirements.txt --with dev --without-hashes -o requirements.txt
+```
 
-🗃 Database Migrations (Alembic)
+---
 
-Run latest migrations:
+### 📃 Database Migrations (Alembic)
 
+Apply latest migrations:
+
+```bash
 make migrate
+```
 
-Create new migration file:
+Create new migration:
 
+```bash
 make migration
+```
 
 Rollback last migration:
 
+```bash
 make migration-downgrade
+```
 
+---
 
-⸻
+### 🧼 Pre-commit Hooks
 
-🧼 Pre-commit Hooks
+Install hooks:
 
-To install Git hooks:
-
+```bash
 pre-commit install
+```
 
-Then they’ll run automatically before each commit (e.g., make lint, make export-req).
+They will run automatically before each commit. You can also run manually:
 
-You can also run all hooks manually:
-
+```bash
 pre-commit run --all-files
+```
+
+---
+
+## 🚜 Gitflow Workflow
+
+* Use three main branches:
+
+  * `main`: production-ready code
+  * `dev`: ongoing development
+  * `staging`: optional pre-production validation
+
+* Branch naming:
+
+  * `feature/<task_number_or_explanation>`
+  * `fix/<bug_name>`
+  * `hotfix/<critical_issue>`
+
+* Branches are created from `main` if independent, 
+* or from `dev`/`staging` if they depend on ongoing work.
+
+* For release preparation:
+
+  * Create `release/v.<number>` branches and merge tasks into it.
+
+* Pull Requests:
+
+  * Must target appropriate branch (`dev`, `staging`, or `main`)
+  * Include a reviewer
+  * Add a link to task in Jira or similar, or a clear description
+  * Commits should be modular and descriptive (even small changes deserve commits)
+
+---
