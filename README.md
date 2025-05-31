@@ -107,13 +107,13 @@ pre-commit run --all-files
 
 ## 🚜 Gitflow Workflow
 
-* Use three main branches:
+###  Use three main branches:
 
   * `main`: production-ready code
   * `dev`: ongoing development
   * `staging`: optional pre-production validation
 
-* Branch naming:
+### Branch naming:
 
   * `feature/<task_number_or_explanation>`
   * `fix/<bug_name>`
@@ -122,11 +122,11 @@ pre-commit run --all-files
 * Branches are created from `main` if independent, 
 * or from `dev`/`staging` if they depend on ongoing work.
 
-* For release preparation:
+#### For release preparation:
 
   * Create `release/v.<number>` branches and merge tasks into it.
 
-* Pull Requests:
+### Pull Requests:
 
   * Must target appropriate branch (`dev`, `staging`, or `main`)
   * Include a reviewer
