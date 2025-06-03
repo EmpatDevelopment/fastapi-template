@@ -1,8 +1,10 @@
 import logging.config
 from logging import Logger
-from typing import Dict
-from shared.schemas import Config
+from typing import Any, Dict
+
 from pydantic.fields import Field
+
+from .base import Config
 
 
 class Logs(Config):
@@ -21,7 +23,7 @@ class Logs(Config):
         return logging.getLevelName(self.level)
 
     @property
-    def config(self) -> Dict:
+    def config(self) -> Dict[str, Any]:
         return {
             "version": 1,
             "disable_existing_loggers": False,

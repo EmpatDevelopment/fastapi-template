@@ -1,60 +1,86 @@
-import jwt
-from fastapi import Security
-from fastapi.security import OAuth2PasswordBearer
+from typing import Annotated, Optional
+
+from fastapi import Depends
 from fastapi.exceptions import HTTPException
+from fastapi.openapi.models import HTTPBearer as HTTPBearerModel
+from fastapi.security.http import HTTPAuthorizationCredentials, HTTPBase
+from fastapi.security.utils import get_authorization_scheme_param
+from starlette.requests import Request
 from starlette.status import HTTP_401_UNAUTHORIZED
-from datetime import timedelta
-from typing import Any, Optional, Tuple, Union
-from shared.utils import utcnow
-from shared.di.configs import get_jwt_config
 
-jwt_config = get_jwt_config()
+from shared import auth, errors
 
-SECRET_KEY = jwt_config.secret_key
-ALGORITHM = jwt_config.algorithm
-ACCESS_TOKEN_EXPIRE_MINUTES = jwt_config.access_token_expire_minutes
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/token", auto_error=False)
+from .configs import JWTConfigDep
 
 
-class JWTManager:
+class HTTPBearer(HTTPBase):
+    """Custom version of FastAPI HTTPBearer implementation.
 
-    @staticmethod
-    def decode_token(token: str) -> dict[str, Any]:
-        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    Basic implementation returns 403 if token is wrong or doesn't exists.
+    This implementation return only 401 because it's more convinient with
+    RFC-9110 (https://www.rfc-editor.org/rfc/rfc9110#status.401).
+    """
 
-    @staticmethod
-    def create_access_token(data: dict[str, Any], expires_delta: Optional[timedelta] = None) -> str:
-        to_encode = data.copy()
-        expire = utcnow() + expires_delta if expires_delta else utcnow() + timedelta(minutes=15)
-        to_encode.update({"exp": expire})
-        encoded_jwt: str = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-        return encoded_jwt
+    def __init__(
+        self,
+        *,
+        bearerFormat: Optional[str] = None,
+        scheme_name: Optional[str] = None,
+        description: Optional[str] = None,
+        auto_error: bool = True,
+    ):
+        self.model = HTTPBearerModel(bearerFormat=bearerFormat, description=description)
+        self.scheme_name = scheme_name or self.__class__.__name__
+        self.auto_error = auto_error
 
-    @staticmethod
-    def create_refresh_token(user_id: Union[str, int]) -> str:
-        refresh_token: str = jwt.encode({"sub": str(user_id)}, SECRET_KEY, algorithm=ALGORITHM)
-        return refresh_token
+    async def __call__(
+        self, request: Request
+    ) -> Optional[HTTPAuthorizationCredentials]:
+        authorization: str = request.headers.get('Authorization') # type: ignore
+        scheme, credentials = get_authorization_scheme_param(authorization)
+        if not (authorization and scheme and credentials):
+            if self.auto_error:
+                raise HTTPException(
+                    status_code=HTTP_401_UNAUTHORIZED, detail='Not authenticated'
+                )
+            else:
+                return None
+        if scheme.lower() != 'bearer':
+            if self.auto_error:
+                raise HTTPException(
+                    status_code=HTTP_401_UNAUTHORIZED,
+                    detail='Invalid authentication credentials',
+                )
+            else:
+                return None
+        return HTTPAuthorizationCredentials(scheme=scheme, credentials=credentials)
 
-    def create_tokens(self, user_id: Union[str, int]) -> Tuple[str, str]:
-        access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-        access_token = self.create_access_token(data={"sub": str(user_id)}, expires_delta=access_token_expires)
-        refresh_token = self.create_refresh_token(user_id)
-        return access_token, refresh_token
+bearer_scheme = HTTPBearer()
 
+def _get_user_id(
+    config: JWTConfigDep,
+    token: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+) -> int:
+    data, err = auth.verify_token(
+        secret_key=config.SECRET_KEY,
+        algorithm=config.ALGORITHM,
+        token=token.credentials,
+    )
 
-def get_current_user_id(
-    token: str | None = Security(oauth2_scheme)
-) -> str | None:
-    try:
-        payload = JWTManager.decode_token(token)
-        user_id: Optional[str] = payload.get("sub")
-        if not user_id:
-            raise HTTPException(
-                status_code=HTTP_401_UNAUTHORIZED, detail="Invalid token: no subject"
-            )
-        return user_id
-    except jwt.PyJWTError:
-        raise HTTPException(
-            status_code=HTTP_401_UNAUTHORIZED, detail="Invalid or expired token"
+    if err:
+        raise errors.ErrPermissionDenied(
+            origin=AssertionError("Token is invalid"),
+            message="Invalid token"
         )
+    
+    user_id = data.get("user_id")
+
+    if user_id is None:
+        raise errors.ErrPermissionDenied(
+            origin=AssertionError("Token is invalid"),
+            message="Invalid token"
+        )
+    
+    return user_id
+
+UserIdDep = Annotated[int, Depends(_get_user_id)]

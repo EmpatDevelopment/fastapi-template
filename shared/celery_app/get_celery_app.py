@@ -1,6 +1,8 @@
-from celery import Celery
-from configs import CeleryConfig
 from functools import lru_cache
+
+from celery import Celery
+
+from configs import CeleryConfig
 
 
 @lru_cache

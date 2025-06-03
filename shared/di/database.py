@@ -1,5 +1,5 @@
 from functools import lru_cache
-from typing import AsyncGenerator, Callable
+from typing import Annotated, AsyncGenerator, Callable
 
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import (
@@ -9,24 +9,24 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from configs import DatabaseConfig
-
-from .configs import get_db_config
+from .configs import DatabaseConfigDep
 
 
 @lru_cache
-def get_async_engine(
-    config: DatabaseConfig = Depends(get_db_config),
+def _get_async_engine(
+    config: DatabaseConfigDep
 ) -> AsyncEngine:
     return create_async_engine(
         config.async_url,
         echo=True,
     )
 
+AsyncEngineDep = Annotated[AsyncEngine, Depends(_get_async_engine)]
+
 
 @lru_cache
-def get_async_sessionmaker(
-    engine: AsyncEngine = Depends(get_async_engine),
+def _get_async_sessionmaker(
+    engine: AsyncEngineDep
 ) -> Callable[..., AsyncSession]:
     return async_sessionmaker(
         bind=engine,
@@ -34,8 +34,17 @@ def get_async_sessionmaker(
     )
 
 
-async def get_async_session(
-    sessionmaker: Callable[..., AsyncSession] = Depends(get_async_sessionmaker),
+
+AsyncSessionMakerDep = Annotated[Callable[..., AsyncSession], Depends(_get_async_sessionmaker)]
+
+async def _get_async_session(
+    sessionmaker: AsyncSessionMakerDep
 ) -> AsyncGenerator[AsyncSession, None]:
     async with sessionmaker() as session:
         yield session
+
+
+
+
+
+AsyncSessionDep = Annotated[AsyncSession, Depends(_get_async_session)]
