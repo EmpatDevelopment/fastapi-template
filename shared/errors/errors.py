@@ -39,14 +39,3 @@ class ErrPermissionDenied(ExpErr): ...
 
 
 class ErrServerSide(ExpErr): ...
-
-
-def do_something() -> ErrNotFound | ErrAlreadyExists | ErrDataIntegrity | ErrPermissionDenied | ErrServerSide:
-    return ErrAlreadyExists(AssertionError("already exists"), "a")
-
-def lol() -> None:
-    err = do_something()
-    if isinstance(err, ErrAlreadyExists):
-        print("a")
-    if err:
-        print("a")
