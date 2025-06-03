@@ -1,6 +1,6 @@
 from typing import Annotated, Optional
 
-from fastapi import Depends
+from fastapi import Depends, status
 from fastapi.exceptions import HTTPException
 from fastapi.openapi.models import HTTPBearer as HTTPBearerModel
 from fastapi.security.http import HTTPAuthorizationCredentials, HTTPBase
@@ -8,7 +8,7 @@ from fastapi.security.utils import get_authorization_scheme_param
 from starlette.requests import Request
 from starlette.status import HTTP_401_UNAUTHORIZED
 
-from shared import auth, errors
+from shared import auth
 
 from .configs import JWTConfigDep
 
@@ -36,7 +36,7 @@ class HTTPBearer(HTTPBase):
     async def __call__(
         self, request: Request
     ) -> Optional[HTTPAuthorizationCredentials]:
-        authorization: str = request.headers.get('Authorization') # type: ignore
+        authorization: str = request.headers.get('Authorization')  # type: ignore
         scheme, credentials = get_authorization_scheme_param(authorization)
         if not (authorization and scheme and credentials):
             if self.auto_error:
@@ -55,7 +55,9 @@ class HTTPBearer(HTTPBase):
                 return None
         return HTTPAuthorizationCredentials(scheme=scheme, credentials=credentials)
 
+
 bearer_scheme = HTTPBearer()
+
 
 def _get_user_id(
     config: JWTConfigDep,
@@ -68,19 +70,18 @@ def _get_user_id(
     )
 
     if err:
-        raise errors.ErrPermissionDenied(
-            origin=AssertionError("Token is invalid"),
-            message="Invalid token"
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid token'
         )
-    
-    user_id = data.get("user_id")
+
+    user_id = data.get('user_id')
 
     if user_id is None:
-        raise errors.ErrPermissionDenied(
-            origin=AssertionError("Token is invalid"),
-            message="Invalid token"
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid token'
         )
-    
+
     return user_id
+
 
 UserIdDep = Annotated[int, Depends(_get_user_id)]

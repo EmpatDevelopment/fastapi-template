@@ -34,7 +34,7 @@ def data_integrity_handler(_: Request, error: ErrDataIntegrity):
 @api_v1_app.exception_handler(ErrAlreadyExists)
 def already_exists_handler(_: Request, error: ErrAlreadyExists):
     return JSONResponse(
-        status_code=status.HTTP_400_BAD_REQUEST,
+        status_code=status.HTTP_409_CONFLICT,
         content={'message': error.message},
     )
 

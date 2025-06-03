@@ -13,10 +13,12 @@ def __get_repo(
 ) -> AuthRepo:
     return AuthRepo(session)
 
+
 def __get_service(
     auth_config: JWTConfigDep,
     repo: AuthRepo = Depends(__get_repo),
 ) -> AuthService:
     return AuthService(repo, auth_config)
+
 
 AuthServiceDep = Annotated[AuthService, Depends(__get_service)]

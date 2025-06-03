@@ -14,9 +14,7 @@ class ExpErr(ABC, Exception):
         self.message = message
         self.origin: 'ExpErr | Exception' = origin
 
-    def wrap_in(
-        self, type_: Type['ExpErr'], message: str
-    ) -> 'ExpErr':
+    def wrap_in(self, type_: Type['ExpErr'], message: str) -> 'ExpErr':
         return type_(origin=self, message=message)
 
     def unwrap(self) -> 'ExpErr | Exception | None':

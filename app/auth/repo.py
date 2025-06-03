@@ -14,7 +14,7 @@ from .schemas import (
 class AuthRepo:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
-   
+
     @catch_database_errors
     async def create_user(
         self,
@@ -38,7 +38,6 @@ class AuthRepo:
         user_id = result.scalar_one()
         return user_id
 
-
     @catch_database_errors
     async def get_user(
         self,
@@ -61,7 +60,9 @@ class AuthRepo:
         *,
         email: str | None = None,
     ) -> UserCredsRes:
-        query = select(User.id, User.email, User.hashed_password).where(User.email == email)
+        query = select(User.id, User.email, User.hashed_password).where(
+            User.email == email
+        )
 
         result = await self.session.execute(query)
         id_, email_, hashed_password = result.one()

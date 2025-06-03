@@ -8,17 +8,12 @@ from .configs import RedisConfigDep
 
 
 @asynccontextmanager
-async def _get_redis(
-    config: RedisConfigDep
-) -> AsyncGenerator[redis.Redis, None]:
-    redis_client = redis.Redis(
-        host=config.HOST,
-        port=config.PORT,
-        db=0
-    )
+async def _get_redis(config: RedisConfigDep) -> AsyncGenerator[redis.Redis, None]:
+    redis_client = redis.Redis(host=config.HOST, port=config.PORT, db=0)
     try:
         yield redis_client
     finally:
         await redis_client.close()
+
 
 RedisClientDep = Annotated[AsyncGenerator[redis.Redis, None], Depends(_get_redis)]

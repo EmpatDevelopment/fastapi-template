@@ -1,5 +1,3 @@
 from .models_timestamp import TimestampMixin
 
-__all__ = [
-    'TimestampMixin'
-]
+__all__ = ['TimestampMixin']

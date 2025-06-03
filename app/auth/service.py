@@ -47,7 +47,7 @@ class AuthService:
         )
 
         return Ok(result)
-    
+
     async def login_user_with_email_provider(
         self,
         *,
@@ -60,27 +60,27 @@ class AuthService:
         if isinstance(err, ErrNotFound):
             return err.wrap_in(
                 ErrNotFound,
-                message="User not found",
+                message='User not found',
             ).as_result()
-        
+
         if err:
             return err.wrap_in(
                 ErrServerSide,
                 message='Failed to get user creds by email',
             ).as_result()
-        
+
         is_password_valid = context.verify(req.password, user.hashed_password)
-        
+
         if not is_password_valid:
             return ErrPermissionDenied(
-                origin=AssertionError("Invalid password"),
-                message="Invalid password",
+                origin=AssertionError('Invalid password'),
+                message='Invalid password',
             ).as_result()
-        
+
         tokens = self.__create_token_pair(user.id)
 
         return Ok(tokens)
-    
+
     async def register_with_email_provider(
         self,
         *,
@@ -109,25 +109,26 @@ class AuthService:
                 ErrServerSide,
                 message='Failed to create user.',
             ).as_result()
-        
+
         tokens = self.__create_token_pair(user_id)
 
         return Ok(tokens)
-    
 
     def __create_token_pair(self, user_id: int) -> TokenPairSchema:
         access_token = create_jwt_token(
             secret_key=self.jwt_config.SECRET_KEY,
             algorithm=self.jwt_config.ALGORITHM,
             data={'user_id': user_id, 'type': 'access'},
-            expires=datetime.now(UTC) + timedelta(minutes=self.jwt_config.ACCESS_TOKEN_EXPIRE_MINUTES),
+            expires=datetime.now(UTC)
+            + timedelta(minutes=self.jwt_config.ACCESS_TOKEN_EXPIRE_MINUTES),
         )
 
         refresh_token = create_jwt_token(
             secret_key=self.jwt_config.SECRET_KEY,
             algorithm=self.jwt_config.ALGORITHM,
             data={'user_id': user_id, 'type': 'refresh'},
-            expires=datetime.now(UTC) + timedelta(minutes=self.jwt_config.REFRESH_TOKEN_EXPIRE_MINUTES),
+            expires=datetime.now(UTC)
+            + timedelta(minutes=self.jwt_config.REFRESH_TOKEN_EXPIRE_MINUTES),
         )
 
         token_pair = TokenPairSchema(

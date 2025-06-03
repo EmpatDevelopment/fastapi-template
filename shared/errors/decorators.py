@@ -26,13 +26,13 @@ def catch_database_errors(
             return Ok(result)
 
         except NoResultFound as e:
-            return Err(ErrNotFound(origin=e, message="not found"))
+            return Err(ErrNotFound(origin=e, message='not found'))
 
         except IntegrityError as e:
-            if hasattr(e.orig, 'pgcode') and e.orig.pgcode == '23505': # type: ignore
-                return Err(ErrAlreadyExists(origin=e, message="already exists"))
+            if hasattr(e.orig, 'pgcode') and e.orig.pgcode == '23505':  # type: ignore
+                return Err(ErrAlreadyExists(origin=e, message='already exists'))
             else:
-                return Err(ErrDataIntegrity(origin=e, message="invalid data"))
+                return Err(ErrDataIntegrity(origin=e, message='invalid data'))
 
         except Exception as e:
             return Err(ErrServerSide(origin=e, message=str(e)))

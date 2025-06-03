@@ -5,4 +5,11 @@ from .jwt import JWTConfig
 from .logs import Logs
 from .redis import RedisConfig
 
-__all__ = ['DatabaseConfig', 'Logs', 'CorsConfig', 'RedisConfig', 'JWTConfig', 'CeleryConfig']
+__all__ = [
+    'DatabaseConfig',
+    'Logs',
+    'CorsConfig',
+    'RedisConfig',
+    'JWTConfig',
+    'CeleryConfig',
+]

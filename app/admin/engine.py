@@ -8,7 +8,7 @@ from configs import DatabaseConfig
 
 @lru_cache
 def get_admin_engine():
-    config = DatabaseConfig() # type: ignore
+    config = DatabaseConfig()  # type: ignore
     return create_async_engine(
         config.async_url,
         echo=True,
@@ -18,9 +18,7 @@ def get_admin_engine():
 @lru_cache
 def get_admin_sessionmaker():
     return async_sessionmaker(
-        bind=get_admin_engine(),
-        class_=AsyncSession,
-        expire_on_commit=False
+        bind=get_admin_engine(), class_=AsyncSession, expire_on_commit=False
     )
 
 
