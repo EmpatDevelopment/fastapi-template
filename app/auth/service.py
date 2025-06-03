@@ -22,9 +22,9 @@ from .schemas import (
 
 
 class AuthService:
-    def __init__(self, repo: AuthRepo, auth_config: JWTConfig) -> None:
+    def __init__(self, repo: AuthRepo, jwt_config: JWTConfig) -> None:
         self.repo = repo
-        self.auth_config = auth_config
+        self.jwt_config = jwt_config
 
     async def get_self(self, user_id: int) -> Result[UserRes, ExpErr]:
         user, err = await self.repo.get_user(user_id=user_id)
@@ -117,17 +117,17 @@ class AuthService:
 
     def __create_token_pair(self, user_id: int) -> TokenPairSchema:
         access_token = create_jwt_token(
-            secret_key=self.auth_config.SECRET_KEY,
-            algorithm=self.auth_config.ALGORITHM,
+            secret_key=self.jwt_config.SECRET_KEY,
+            algorithm=self.jwt_config.ALGORITHM,
             data={'user_id': user_id, 'type': 'access'},
-            expires=datetime.now(UTC) + timedelta(minutes=self.auth_config.ACCESS_TOKEN_EXPIRE_MINUTES),
+            expires=datetime.now(UTC) + timedelta(minutes=self.jwt_config.ACCESS_TOKEN_EXPIRE_MINUTES),
         )
 
         refresh_token = create_jwt_token(
-            secret_key=self.auth_config.SECRET_KEY,
-            algorithm=self.auth_config.ALGORITHM,
+            secret_key=self.jwt_config.SECRET_KEY,
+            algorithm=self.jwt_config.ALGORITHM,
             data={'user_id': user_id, 'type': 'refresh'},
-            expires=datetime.now(UTC) + timedelta(minutes=self.auth_config.REFRESH_TOKEN_EXPIRE_MINUTES),
+            expires=datetime.now(UTC) + timedelta(minutes=self.jwt_config.REFRESH_TOKEN_EXPIRE_MINUTES),
         )
 
         token_pair = TokenPairSchema(

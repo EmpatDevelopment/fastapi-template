@@ -17,4 +17,4 @@ class DatabaseConfig(Config):
         return f'postgresql+asyncpg://{self.USER}:{self.PASSWORD}@{self.HOST}:{self.PORT}/{self.NAME}'
 
     class Config:
-        env_prefix = 'DATABASE_'
+        env_prefix = 'DB_'
