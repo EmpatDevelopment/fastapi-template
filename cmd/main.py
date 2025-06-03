@@ -2,7 +2,6 @@ import uvicorn
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
-from router import api_v1_app
 
 from app.admin.register import init_admin
 from shared.errors import (
@@ -12,6 +11,8 @@ from shared.errors import (
     ErrPermissionDenied,
     ErrServerSide,
 )
+
+from .router import api_v1_app
 
 load_dotenv(".env")
 

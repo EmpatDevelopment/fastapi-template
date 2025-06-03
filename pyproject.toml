@@ -21,7 +21,7 @@ poetry-plugin-export = ">=1.8"
 [tool.poetry.dependencies]
 uvicorn = "^0.34.2"
 fastapi = "^0.115.12"
-pydantic = "^2.11.4"
+pydantic = {extras = ["email"], version = "^2.11.5"}
 gunicorn = "^23.0.0"
 asyncpg = "^0.30.0"
 greenlet = "^3.2.2"
@@ -44,6 +44,7 @@ colorlog = "^6.9.0"
 celery = "^5.5.2"
 redis = "^6.2.0"
 starlette-admin = "^0.15.1"
+passlib = "^1.7.4"
 
 
 [tool.poetry.group.dev.dependencies]

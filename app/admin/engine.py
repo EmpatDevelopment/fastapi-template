@@ -3,12 +3,12 @@ from functools import lru_cache
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from starlette.requests import Request
 
-from shared.di.database import get_db_config
+from configs import DatabaseConfig
 
 
 @lru_cache
 def get_admin_engine():
-    config = get_db_config()
+    config = DatabaseConfig() # type: ignore
     return create_async_engine(
         config.async_url,
         echo=True,
