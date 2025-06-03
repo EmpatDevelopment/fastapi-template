@@ -48,10 +48,10 @@ def not_found_handler(_: Request, error: ErrNotFound):
 
 
 @api_v1_app.exception_handler(ErrServerSide)
-def server_error_handler(*_):
+def server_error_handler(_: Request, error: ErrServerSide):
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={'message': 'Something went wrong'},
+        content={'message': error.message},
     )
 
 
