@@ -58,7 +58,7 @@ async def login(
 
 
 @router.get(
-    '/self',
+    '/me',
     response_model=UserRes,
 )
 async def get_self(
