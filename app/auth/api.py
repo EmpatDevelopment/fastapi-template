@@ -28,6 +28,11 @@ router = APIRouter(
 @router.post(
     '/register',
     response_model=TokenPairSchema,
+    responses={
+        status.HTTP_409_CONFLICT: {
+            'message': "User with this email is already exists"
+        }
+    }
 )
 async def register(
     service: AuthServiceDep,
@@ -44,6 +49,14 @@ async def register(
 @router.post(
     '/login',
     response_model=TokenPairSchema,
+    responses={
+        status.HTTP_404_NOT_FOUND: {
+            'message': 'User with this email is not found',
+        },
+        status.HTTP_403_FORBIDDEN: {
+            'message': 'Incorrect password'
+        }
+    }
 )
 async def login(
     service: AuthServiceDep,
