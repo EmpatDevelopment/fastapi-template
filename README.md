@@ -33,6 +33,12 @@ cp .env.example .env
 
 ---
 
+### Optional IDE
+In docs you can find debugger config to run and debug the app `vscode-example-launch.json` rename it and put in `.vscode` folder, so it looks like this
+`.vscode/launch.json`
+
+---
+
 ### 🛋 Linting & Code Formatting
 
 Run linters:

@@ -41,3 +41,6 @@ Temporary Items
 firebase-creds.json
 shredspots-dev.json
 shredspots-dev-ci-key.json
+
+# env
+.env

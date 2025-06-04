@@ -1,16 +1,22 @@
 from pydantic import Field
 
-from shared.schemas import Config
+from .base import Config
 
 
 class DatabaseConfig(Config):
-    """Database settings."""
-    user: str = Field(..., description='database user', alias='DB_USER')
-    password: str = Field(..., description='database password', alias='DB_PASSWORD')
-    host: str = Field(default='localhost', description='database host', alias='DB_HOST')
-    port: str = Field(default='5432', description='database port', alias='DB_PORT')
-    name: str = Field(..., description='database name', alias='DB_NAME')
+    USER: str = Field(..., description="The username used to authenticate with the database")
+    PASSWORD: str = Field(..., description="The password used to authenticate with the database")
+    HOST: str = Field(..., description="The hostname or IP address of the database server")
+    PORT: int = Field(..., description="The port number on which the database server is listening")
+    NAME: str = Field(..., description="The name of the specific database to connect to")
+
+    @property
+    def sync_url(self) -> str:
+        return f'postgresql://{self.USER}:{self.PASSWORD}@{self.HOST}:{self.PORT}/{self.NAME}'
 
     @property
     def async_url(self) -> str:
-        return f'postgresql+asyncpg://{self.user}:{self.password}@{self.host}:{self.port}/{self.name}'
+        return f'postgresql+asyncpg://{self.USER}:{self.PASSWORD}@{self.HOST}:{self.PORT}/{self.NAME}'
+
+    class Config:
+        env_prefix = 'DB_'

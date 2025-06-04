@@ -1,4 +1,3 @@
-
 from app.admin.base import admin
 
 

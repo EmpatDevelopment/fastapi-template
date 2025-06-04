@@ -3,6 +3,9 @@ include = [
     "app/*",
     'configs/*',
 ]
+exclude = [
+    "**/README.md"
+]
 
 # Same as Black.
 line-length = 88
